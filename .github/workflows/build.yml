@@ -1,7 +1,6 @@
 name: RustFS Linux amd64
 on:
-  push:
-    branches: [build/linux-amd64-d1cbd17f5]
+  workflow_dispatch:
 
 permissions:
   contents: read
