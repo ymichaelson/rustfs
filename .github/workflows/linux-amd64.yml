@@ -1,0 +1,40 @@
+name: RustFS Linux amd64
+on:
+  push:
+    branches: [build/linux-amd64-d1cbd17f5]
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 240
+    env:
+      RUSTUP_TOOLCHAIN: "1.101.0"
+    steps:
+      - uses: actions/checkout@f548e57e544e1ff5a4c46bf1e1b8685f8e4a348a
+        with:
+          ref: d1cbd17f579d7031e036758c63fa8602aa538200
+          persist-credentials: false
+      - name: Prepare dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends cmake libclang-dev protobuf-compiler libssl-dev build-essential pkg-config
+          rustup toolchain install "$RUSTUP_TOOLCHAIN" --profile minimal
+          free -h
+          df -h .
+      - name: Build and verify
+        run: |
+          cargo build --release --locked --bin rustfs -j 3
+          cd target/release
+          file rustfs | grep 'ELF 64-bit.*x86-64'
+          ./rustfs --version
+          sha256sum rustfs > rustfs.sha256
+          tar -czf ../../rustfs-linux-amd64.tar.gz rustfs rustfs.sha256
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
+        with:
+          name: rustfs-linux-amd64-d1cbd17f5
+          path: rustfs-linux-amd64.tar.gz
+          if-no-files-found: error
+          compression-level: 0
