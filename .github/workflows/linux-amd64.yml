@@ -19,6 +19,7 @@ jobs:
           persist-credentials: false
       - name: Prepare dependencies
         run: |
+          test "$(git rev-parse HEAD)" = d1cbd17f579d7031e036758c63fa8602aa538200
           sudo apt-get update
           sudo apt-get install -y --no-install-recommends cmake libclang-dev protobuf-compiler libssl-dev build-essential pkg-config
           rustup toolchain install "$RUSTUP_TOOLCHAIN" --profile minimal
